@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://ck4cqmnt2l7ny"]
+
+[ext_resource type="Script" uid="uid://bmcok1ktnqvny" path="res://particula.gd" id="1_ftbhi"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_h2yge"]
+radius = 0.3
+height = 0.6
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1bvp3"]
+radius = 0.3
+
+[node name="Particula" type="RigidBody3D" unique_id=955616722]
+script = ExtResource("1_ftbhi")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=376323250]
+mesh = SubResource("SphereMesh_h2yge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=856139286]
+shape = SubResource("SphereShape3D_1bvp3")
+debug_fill = false

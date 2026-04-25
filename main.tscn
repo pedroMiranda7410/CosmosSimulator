@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://bpkfxomh3iucj"]
+
+[ext_resource type="Script" uid="uid://bevs37ubb62yw" path="res://planeta.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://dtsmm6yo4rqs8" path="res://universe.gd" id="1_lquwl"]
+[ext_resource type="Script" uid="uid://b0x0te2ntv7wi" path="res://compass.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://dt1g7o51iesqi" path="res://camera_pivot.gd" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://bamwhb5p8jml4" path="res://estrela.gd" id="5_lquwl"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_7dm0k"]
+radius = 5.0
+height = 10.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ig7tw"]
+radius = 5.0
+
+[node name="Node3D" type="Node3D" unique_id=1883427042]
+script = ExtResource("1_lquwl")
+
+[node name="Planeta" type="StaticBody3D" parent="." unique_id=312811800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
+script = ExtResource("1_ig7tw")
+surface_temperature = 95.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Planeta" unique_id=1975086606]
+mesh = SubResource("SphereMesh_7dm0k")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Planeta" unique_id=2070591204]
+shape = SubResource("SphereShape3D_ig7tw")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1271825701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 10, 15)
+light_energy = 2.0
+omni_range = 50.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=287610964]
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=1033612758]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("4_1bvp3")
+
+[node name="CompassLabel" type="Label" parent="CanvasLayer/Control" unique_id=1382533909]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1255349620]
+script = ExtResource("4_lquwl")
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=513823470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 25)
+
+[node name="Estrela" type="StaticBody3D" parent="." unique_id=297428968]
+script = ExtResource("5_lquwl")
+mass = 15000.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Estrela" unique_id=854692047]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Estrela" unique_id=332205733]
