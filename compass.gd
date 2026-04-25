@@ -23,4 +23,13 @@ func _process(_delta):
 	elif angle < 247.5: direcao = "Nordeste ↗"
 	elif angle < 292.5: direcao = "Leste ▶"
 	else: direcao = "Sudeste ↘"
-	label.text = "📍 " + direcao + "\n%.0f°" % angle
+
+	var tempo_str = ""
+	if Engine.time_scale == 0.0:
+		tempo_str = "⏸ PAUSADO"
+	else:
+		tempo_str = "⏩ " + str(Engine.time_scale) + "x"
+
+	label.text = "📍 " + direcao + " %.0f°" % angle
+	label.text += "\n" + tempo_str
+	label.text += "\n< > tempo | SPACE pausa"

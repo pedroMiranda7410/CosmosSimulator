@@ -7,6 +7,7 @@ const EPSILON: float = 1.5
 @export var intervalo_emissao: float = 1.5
 @export var distancia_min: float = 7.0
 @export var distancia_max: float = 18.0
+@export var velocidade_galatica: Vector3 = Vector3(0.5, 0.1, 0.2)
 
 var estrela: Node3D
 var planeta: Node3D
@@ -18,8 +19,14 @@ func _ready():
 	await get_tree().root.ready
 	estrela = get_node_or_null("Estrela")
 	planeta = get_node_or_null("Planeta")
+	await get_tree().create_timer(1.5).timeout
 
 func _process(delta):
+	# Movimento galáctico — sistema inteiro deriva pelo espaço
+	var estrela_node = get_node_or_null("Estrela")
+	if estrela_node:
+		estrela_node.global_position += velocidade_galatica * delta
+		
 	timer_emissao += delta
 	if timer_emissao >= intervalo_emissao and total_spawned < max_particulas:
 		timer_emissao = 0.0
@@ -33,12 +40,18 @@ func _spawnar_particula():
 	total_spawned += 1
 
 	var sorteio = randf()
-	if sorteio < 0.5:
-		particula.tipo = 0
-	elif sorteio < 0.8:
-		particula.tipo = 2
+	if sorteio < 0.25:
+		particula.tipo = 0       # 25% água
+	elif sorteio < 0.35:
+		particula.tipo = 2       # 10% gás nobre
+	elif sorteio < 0.50:
+		particula.tipo = 1       # 15% rocha
+	elif sorteio < 0.60:
+		particula.tipo = 3       # 10% hidrogênio
+	elif sorteio < 0.70:
+		particula.tipo = 4       # 10% oxigênio
 	else:
-		particula.tipo = 1
+		particula.tipo = 6       # 30% lipídio — muitos para auto-organizar
 
 	var distancia: float
 	if particula.tipo == 2:
@@ -77,14 +90,18 @@ func _spawnar_particula():
 			randf_range(-0.5, 0.5)
 		)
 func _physics_process(_delta):
+	var corpos_gravitacionais = get_tree().get_nodes_in_group("corpos_gravitacionais")
+	
 	for node in get_children():
 		if node is RigidBody3D:
+			if estrela:
+				_apply_gravity(node, estrela, G * 0.1)
 			if planeta:
 				_apply_gravity(node, planeta, G)
-			if estrela:
-				# Estrela usa G menor nas partículas — elas são muito pequenas
-				# para sentir estrela distante com mesma intensidade que o planeta
-				_apply_gravity(node, estrela, G * 0.1)
+			# Proto-luas atraem partículas menores
+			for corpo in corpos_gravitacionais:
+				if corpo != node and is_instance_valid(corpo):
+					_apply_gravity(node, corpo, G * 0.5)
 
 func _apply_gravity(body: RigidBody3D, attractor: Node3D, g_const: float):
 	var attractor_mass: float = 1000.0
@@ -95,3 +112,6 @@ func _apply_gravity(body: RigidBody3D, attractor: Node3D, g_const: float):
 	var softened = dist_sq + (EPSILON * EPSILON)
 	var force = g_const * body.mass * attractor_mass / softened
 	body.apply_central_force(dir.normalized() * force)
+	
+func _particula_removida():
+	total_spawned = max(0, total_spawned - 1)
